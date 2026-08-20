@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CS G30 Workspace</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        /* Custom scrollbar for a cleaner look */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1; 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8; 
+        }
+        
+        /* Utility classes for active states */
+        .tab-active {
+            background-color: rgba(255, 255, 255, 0.2);
+            box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            font-weight: 600;
+        }
+        .tab-inactive {
+            font-weight: 400;
+        }
+        .tab-inactive:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-gray-50 font-sans text-gray-800 flex flex-col md:flex-row">
+
+    <!-- Sidebar -->
+    <div class="w-full md:w-64 bg-[#a55e9d] text-white flex flex-col shadow-lg z-10 md:min-h-screen">
+        <div class="p-6">
+            <h1 class="text-2xl font-bold tracking-tight mb-1">CS G30 Workspace</h1>
+            <p class="text-pink-200 text-sm"><span id="csNameDisplay">Beatriz</span> | <span id="currentDateDisplay"></span></p>
+        </div>
+        
+        <nav class="flex-1 px-4 space-y-2 pb-6">
+            <button onclick="switchTab('planner')" id="btn-planner" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all tab-active">
+                <i data-lucide="calendar" class="w-5 h-5"></i>
+                Agenda & Contatos
+            </button>
+            
+            <button onclick="switchTab('pending')" id="btn-pending" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all tab-inactive relative">
+                <i data-lucide="clock" class="w-5 h-5"></i>
+                Pendências
+                <span id="pendingBadge" class="hidden ml-auto bg-pink-500 text-xs py-0.5 px-2 rounded-full">0</span>
+            </button>
+
+            <button onclick="switchTab('report')" id="btn-report" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all tab-inactive">
+                <i data-lucide="file-text" class="w-5 h-5"></i>
+                Relatório do Dia
+            </button>
+
+            <button onclick="switchTab('report-g30')" id="btn-report-g30" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all tab-inactive">
+                <i data-lucide="credit-card" class="w-5 h-5"></i>
+                Relatório G30 Pay
+            </button>
+        </nav>
+    </div>
+
+    <!-- Main Content -->
+    <div class="flex-1 overflow-auto bg-gray-100 p-4 md:p-8 relative">
+        
+        <!-- Notification Toast -->
+        <div id="toast" class="fixed top-4 right-4 bg-green-500 text-white px-6 py-3 rounded-lg shadow-lg transform transition-transform duration-300 translate-y-[-150%] opacity-0 z-50 flex items-center gap-2">
+            <i data-lucide="check-circle" class="w-5 h-5"></i>
+            <span id="toastMessage">Sucesso!</span>
+        </div>
+
+        <!-- Tab: Planner -->
+        <div id="tab-planner" class="max-w-6xl mx-auto space-y-6 block">
+            <header class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
+                <div>
+                    <h2 class="text-3xl font-bold text-gray-800">Agenda do Dia</h2>
+                    <p class="text-gray-500">Registre seus contatos dentro dos blocos de horário.</p>
+                </div>
+            </header>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                
+                <!-- Left Column: Schedule Blocks -->
+                <div class="lg:col-span-1 space-y-4">
+                    <h3 class="font-semibold text-lg text-gray-700 mb-4 border-b pb-2">Blocos de Horário</h3>
+                    <div id="scheduleContainer" class="space-y-4">
+                        <!-- Blocks will be injected here via JS -->
+                    </div>
+                </div>
+
+                <!-- Right Column: Interaction Form & List -->
+                <div class="lg:col-span-2 space-y-6">
+                    
+                    <!-- Add New Interaction Form -->
+                    <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
+                        <h3 class="font-semibold text-lg text-gray-800 flex items-center gap-2 mb-4">
+                            <i data-lucide="phone-call" class="w-5 h-5 text-[#a55e9d]"></i>
+                            Registrar Novo Contato
+                        </h3>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">ID da Loja</label>
+                                <input type="text" id="inputLojaId" class="w-full rounded-lg border-gray-300 border p-2 focus:ring-[#a55e9d] focus:border-[#a55e9d] outline-none" placeholder="Ex: 44769">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Objetivo</label>
+                                <select id="inputObjective" class="w-full rounded-lg border-gray-300 border p-2 focus:ring-[#a55e9d] focus:border-[#a55e9d] outline-none bg-white">
+                                    <!-- Options injected via JS -->
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="flex gap-6 mb-4">
+                            <label class="flex items-center gap-2 cursor-pointer">
+                                <input type="checkbox" id="inputAnswered" checked class="w-4 h-4 text-[#a55e9d] rounded focus:ring-[#a55e9d]">
+                                <span class="text-sm font-medium text-gray-700">Atendeu</span>
+                            </label>
+                            <label class="flex items-center gap-2 cursor-pointer">
+                                <input type="checkbox" id="inputSuccess" class="w-4 h-4 text-[#a55e9d] rounded focus:ring-[#a55e9d]">
+                                <span class="text-sm font-medium text-gray-700">Sucesso</span>
+                            </label>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Resultado / Próximo Passo</label>
+                            <textarea id="inputNotes" class="w-full rounded-lg border-gray-300 border p-2 focus:ring-[#a55e9d] focus:border-[#a55e9d] outline-none" rows="2" placeholder="Ex: Disse que nunca recebeu a maquininha, vou verificar..."></textarea>
+                        </div>
+
+                        <button onclick="handleAddInteraction()" id="btnAddInteraction" class="w-full flex items-center justify-center gap-2 bg-[#a55e9d] hover:bg-[#8e4c86] text-white py-2 px-4 rounded-lg font-medium transition-colors opacity-50 cursor-not-allowed" disabled>
+                            <i data-lucide="plus" class="w-4 h-4"></i>
+                            Adicionar Registro
+                        </button>
+                    </div>
+
+                    <!-- List of Interactions -->
+                    <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
+                         <div class="flex justify-between items-center mb-4">
+                            <h3 class="font-semibold text-lg text-gray-800 flex items-center gap-2">
+                                <i data-lucide="store" class="w-5 h-5 text-[#a55e9d]"></i>
+                                Lojas Contatadas Hoje
+                            </h3>
+                            <span id="totalInteractionsBadge" class="bg-gray-100 text-gray-600 text-xs font-bold py-1 px-3 rounded-full">
+                                Total: 0
+                            </span>
+                         </div>
+
+                        <div id="interactionsEmptyState" class="text-center py-8 text-gray-400">
+                            <i data-lucide="activity" class="w-12 h-12 mx-auto mb-2 opacity-20"></i>
+                            <p>Nenhum contato registrado ainda hoje.</p>
+                        </div>
+
+                        <div id="interactionsTableContainer" class="hidden overflow-x-auto">
+                            <table class="w-full text-left text-sm text-gray-600">
+                                <thead class="bg-gray-50 text-gray-700 text-xs uppercase font-semibold">
+                                    <tr>
+                                        <th class="px-4 py-3 rounded-tl-lg">Loja</th>
+                                        <th class="px-4 py-3">Objetivo</th>
+                                        <th class="px-4 py-3 text-center">Status</th>
+                                        <th class="px-4 py-3">Resultado</th>
+                                        <th class="px-4 py-3 rounded-tr-lg"></th>
+                                    </tr>
+                                </thead>
+                                <tbody id="interactionsTableBody" class="divide-y divide-gray-100">
+                                    <!-- Rows injected via JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab: Pending Tasks -->
+        <div id="tab-pending" class="max-w-3xl mx-auto hidden">
+            <header class="mb-6">
+                <h2 class="text-3xl font-bold text-gray-800">Pendências e Anotações</h2>
+                <p class="text-gray-500">Coisas de outros horários que precisam ser resolvidas depois.</p>
+            </header>
+
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 mb-6">
+                 <div class="flex gap-2">
+                     <input type="text" id="inputNewTask" class="flex-1 rounded-lg border-gray-300 border p-3 focus:ring-[#a55e9d] focus:border-[#a55e9d] outline-none" placeholder="Adicionar nova pendência...">
+                    <button onclick="handleAddTask()" class="bg-[#a55e9d] hover:bg-[#8e4c86] text-white py-3 px-6 rounded-lg font-medium transition-colors">
+                        Adicionar
+                    </button>
+                 </div>
+            </div>
+
+            <div id="tasksEmptyState" class="text-center py-12 text-gray-400 bg-white rounded-2xl border border-dashed border-gray-300">
+                <i data-lucide="check-circle" class="w-12 h-12 mx-auto mb-2 opacity-20"></i>
+                <p>Tudo limpo! Nenhuma pendência no momento.</p>
+            </div>
+
+            <div id="tasksList" class="space-y-3">
+                <!-- Tasks injected via JS -->
+            </div>
+        </div>
+
+        <!-- Tab: Daily Report -->
+        <div id="tab-report" class="max-w-3xl mx-auto hidden">
+            <header class="mb-6 flex justify-between items-center">
+                <div>
+                    <h2 class="text-3xl font-bold text-gray-800">Relatório de Fim de Dia</h2>
+                    <p class="text-gray-500">Pronto para copiar e colar.</p>
+                </div>
+                <button onclick="copyReportToClipboard()" class="flex items-center gap-2 bg-[#a55e9d] hover:bg-[#8e4c86] text-white py-2 px-4 rounded-lg font-medium transition-colors shadow-sm">
+                    <i data-lucide="save" class="w-4 h-4"></i>
+                    Copiar Relatório
+                </button>
+            </header>
+
+            <div class="bg-white rounded-2xl p-8 shadow-sm border border-gray-200 font-mono text-sm leading-relaxed whitespace-pre-wrap" id="reportContentArea">
+                <!-- Report content injected via JS -->
+            </div>
+        </div>
+
+        <!-- Tab: G30 Pay Report -->
+        <div id="tab-report-g30" class="max-w-3xl mx-auto hidden">
+            <header class="mb-6 flex justify-between items-center">
+                <div>
+                    <h2 class="text-3xl font-bold text-gray-800">Relatório Específico: G30 Pay</h2>
+                    <p class="text-gray-500">Dados filtrados apenas para objetivo G30 Pay.</p>
+                </div>
+                <button onclick="copyG30ReportToClipboard()" class="flex items-center gap-2 bg-[#a55e9d] hover:bg-[#8e4c86] text-white py-2 px-4 rounded-lg font-medium transition-colors shadow-sm">
+                    <i data-lucide="save" class="w-4 h-4"></i>
+                    Copiar Relatório G30
+                </button>
+            </header>
+
+            <div class="bg-white rounded-2xl p-8 shadow-sm border border-gray-200 font-mono text-sm leading-relaxed whitespace-pre-wrap" id="g30ReportContentArea">
+                <!-- G30 Report content injected via JS -->
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // Data Configuration
+        const csName = 'Beatriz';
+        const currentDate = new Date().toLocaleDateString('pt-BR');
+        
+        const initialSchedule = [
+            { id: '1', time: '08:30 - 10:30', title: 'G30 Pay', type: 'block' },
+            { id: '2', time: '10:30', title: 'Contatos ativos', type: 'milestone' },
+            { id: '3', time: '11:00 - 12:00', title: 'Imersão G30 / Missão descongelamento', type: 'block' },
+            { id: '4', time: '12:00 - 13:00', title: 'Almoço', type: 'break' },
+            { id: '5', time: '13:00 - 13:30', title: 'Contato reativo | Solicitações', type: 'block' },
+            { id: '6', time: '13:30', title: 'POV do Dia', type: 'milestone' },
+            { id: '7', time: '13:45 - 14:45', title: 'Espaço reservado para reuniões / Análise de base', type: 'block' },
+            { id: '8', time: '14:45 - 15:45', title: 'G30 Pay', type: 'block' },
+            { id: '9', time: '15:45 - 16:30', title: 'CRM', type: 'block' },
+            { id: '10', time: '16:30', title: 'Encerramento das janelas', type: 'milestone' },
+        ];
+
+        const callObjectives = [
+            'Imersão G30',
+            'Operação Descongelamento',
+            'Acompanhamento/CS',
+            'G30 Pay',
+            'Kick-off/Onboarding',
+            'Renovação/Expansão',
+            'Outros'
+        ];
+
+        // State Variables
+        let activeTab = 'planner';
+        let interactions = [];
+        let pendingTasks = [];
+
+        // DOM Elements
+        const DOM = {
+            dateDisplay: document.getElementById('currentDateDisplay'),
+            scheduleContainer: document.getElementById('scheduleContainer'),
+            objectiveSelect: document.getElementById('inputObjective'),
+            lojaInput: document.getElementById('inputLojaId'),
+            btnAddInteraction: document.getElementById('btnAddInteraction'),
+            inputAnswered: document.getElementById('inputAnswered'),
+            inputSuccess: document.getElementById('inputSuccess'),
+            inputNotes: document.getElementById('inputNotes'),
+            interactionsTableBody: document.getElementById('interactionsTableBody'),
+            interactionsEmptyState: document.getElementById('interactionsEmptyState'),
+            interactionsTableContainer: document.getElementById('interactionsTableContainer'),
+            totalInteractionsBadge: document.getElementById('totalInteractionsBadge'),
+            inputNewTask: document.getElementById('inputNewTask'),
+            tasksList: document.getElementById('tasksList'),
+            tasksEmptyState: document.getElementById('tasksEmptyState'),
+            pendingBadge: document.getElementById('pendingBadge'),
+            reportContentArea: document.getElementById('reportContentArea'),
+            g30ReportContentArea: document.getElementById('g30ReportContentArea'),
+            toast: document.getElementById('toast'),
+            toastMessage: document.getElementById('toastMessage')
+        };
+
+        // Initialize App
+        function init() {
+            DOM.dateDisplay.textContent = currentDate;
+            renderSchedule();
+            populateObjectives();
+            setupEventListeners();
+            lucide.createIcons(); // Initialize icons
+            updateInteractionsUI();
+            updateTasksUI();
+        }
+
+        // Render Schedule Blocks
+        function renderSchedule() {
+            DOM.scheduleContainer.innerHTML = initialSchedule.map(block => {
+                let borderClass = 'border-gray-400 bg-gray-50';
+                if (block.type === 'block') borderClass = 'border-[#a55e9d]';
+                else if (block.type === 'break') borderClass = 'border-pink-200 bg-pink-50';
+                
+                const titleClass = block.type === 'milestone' ? 'text-sm' : 'text-base';
+
+                return `
+                    <div class="p-4 rounded-xl border-l-4 shadow-sm bg-white transition-all ${borderClass}">
+                        <div class="text-xs font-bold text-gray-500 mb-1">${block.time}</div>
+                        <div class="font-medium ${titleClass}">
+                            ${block.title}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Populate Objectives Dropdown
+        function populateObjectives() {
+            DOM.objectiveSelect.innerHTML = callObjectives.map(obj => 
+                `<option value="${obj}" ${obj === 'G30 Pay' ? 'selected' : ''}>${obj}</option>`
+            ).join('');
+        }
+
+        // Setup Event Listeners
+        function setupEventListeners() {
+            DOM.lojaInput.addEventListener('input', (e) => {
+                const hasValue = e.target.value.trim().length > 0;
+                DOM.btnAddInteraction.disabled = !hasValue;
+                if(hasValue) {
+                    DOM.btnAddInteraction.classList.remove('opacity-50', 'cursor-not-allowed');
+                } else {
+                    DOM.btnAddInteraction.classList.add('opacity-50', 'cursor-not-allowed');
+                }
+            });
+
+            DOM.inputNewTask.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') handleAddTask();
+            });
+        }
+
+        // Tab Management
+        function switchTab(tabId) {
+            // Update State
+            activeTab = tabId;
+
+            // Hide all tabs
+            ['planner', 'pending', 'report', 'report-g30'].forEach(id => {
+                document.getElementById(`tab-${id}`).classList.add('hidden');
+                document.getElementById(`tab-${id}`).classList.remove('block');
+                
+                // Update nav buttons styles
+                const btn = document.getElementById(`btn-${id}`);
+                btn.classList.remove('tab-active');
+                btn.classList.add('tab-inactive');
+            });
+
+            // Show active tab
+            document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+            document.getElementById(`tab-${tabId}`).classList.add('block');
+            
+            // Update active button style
+            const activeBtn = document.getElementById(`btn-${tabId}`);
+            activeBtn.classList.add('tab-active');
+            activeBtn.classList.remove('tab-inactive');
+
+            // Generate reports if needed
+            if (tabId === 'report') renderDailyReport();
+            if (tabId === 'report-g30') renderG30Report();
+        }
+
+        // Add Interaction
+        function handleAddInteraction() {
+            const lojaId = DOM.lojaInput.value.trim();
+            if (!lojaId) return;
+
+            const newInteraction = {
+                id: Date.now().toString(),
+                lojaId: lojaId,
+                objective: DOM.objectiveSelect.value,
+                answered: DOM.inputAnswered.checked,
+                success: DOM.inputSuccess.checked,
+                notes: DOM.inputNotes.value.trim()
+            };
+
+            interactions.push(newInteraction);
+            
+            // Reset Form
+            DOM.lojaInput.value = '';
+            DOM.objectiveSelect.value = 'G30 Pay';
+            DOM.inputAnswered.checked = true;
+            DOM.inputSuccess.checked = false;
+            DOM.inputNotes.value = '';
+            
+            // Trigger input event to disable button
+            DOM.lojaInput.dispatchEvent(new Event('input'));
+            
+            updateInteractionsUI();
+            showToast('Contato registrado com sucesso!');
+        }
+
+        // Delete Interaction
+        function handleDeleteInteraction(id) {
+            interactions = interactions.filter(i => i.id !== id);
+            updateInteractionsUI();
+        }
+
+        // Update Interactions UI
+        function updateInteractionsUI() {
+            DOM.totalInteractionsBadge.textContent = `Total: ${interactions.length}`;
+
+            if (interactions.length === 0) {
+                DOM.interactionsEmptyState.classList.remove('hidden');
+                DOM.interactionsTableContainer.classList.add('hidden');
+            } else {
+                DOM.interactionsEmptyState.classList.add('hidden');
+                DOM.interactionsTableContainer.classList.remove('hidden');
+                
+                DOM.interactionsTableBody.innerHTML = interactions.map(interaction => `
+                    <tr class="hover:bg-gray-50 transition-colors">
+                        <td class="px-4 py-3 font-medium text-gray-800">${interaction.lojaId}</td>
+                        <td class="px-4 py-3">${interaction.objective}</td>
+                        <td class="px-4 py-3 text-center">
+                            <div class="flex flex-col items-center gap-1 text-[10px] font-bold uppercase">
+                                <span class="px-2 py-0.5 rounded-full ${interaction.answered ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}">
+                                    At: ${interaction.answered ? 'Sim' : 'Não'}
+                                </span>
+                                <span class="px-2 py-0.5 rounded-full ${interaction.success ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}">
+                                    Suc: ${interaction.success ? 'Sim' : 'Não'}
+                                </span>
+                            </div>
+                        </td>
+                        <td class="px-4 py-3 text-xs max-w-xs truncate" title="${interaction.notes}">${interaction.notes || '-'}</td>
+                        <td class="px-4 py-3 text-right">
+                            <button onclick="handleDeleteInteraction('${interaction.id}')" class="text-gray-400 hover:text-red-500 transition-colors">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `).join('');
+                
+                lucide.createIcons(); // Re-initialize icons in newly created HTML
+            }
+        }
+
+        // Add Task
+        function handleAddTask() {
+            const text = DOM.inputNewTask.value.trim();
+            if (!text) return;
+
+            pendingTasks.push({
+                id: Date.now().toString(),
+                text: text,
+                completed: false
+            });
+
+            DOM.inputNewTask.value = '';
+            updateTasksUI();
+            showToast('Pendência adicionada!');
+        }
+
+        // Toggle Task Completion
+        function toggleTaskCompletion(id) {
+            pendingTasks = pendingTasks.map(t => 
+                t.id === id ? { ...t, completed: !t.completed } : t
+            );
+            updateTasksUI();
+        }
+
+        // Update Tasks UI
+        function updateTasksUI() {
+            const incompleteCount = pendingTasks.filter(t => !t.completed).length;
+            
+            // Update Badge
+            if (incompleteCount > 0) {
+                DOM.pendingBadge.textContent = incompleteCount;
+                DOM.pendingBadge.classList.remove('hidden');
+            } else {
+                DOM.pendingBadge.classList.add('hidden');
+            }
+
+            // Update List
+            if (pendingTasks.length === 0) {
+                DOM.tasksEmptyState.classList.remove('hidden');
+                DOM.tasksList.classList.add('hidden');
+            } else {
+                DOM.tasksEmptyState.classList.add('hidden');
+                DOM.tasksList.classList.remove('hidden');
+
+                DOM.tasksList.innerHTML = pendingTasks.map(task => `
+                    <div class="flex items-center justify-between p-4 rounded-xl border transition-all ${task.completed ? 'bg-gray-50 border-gray-200' : 'bg-white border-pink-100 shadow-sm'}">
+                        <div class="flex items-center gap-3 w-full cursor-pointer" onclick="toggleTaskCompletion('${task.id}')">
+                            <button class="transition-colors ${task.completed ? 'text-green-500' : 'text-gray-300 hover:text-[#a55e9d]'}">
+                                <i data-lucide="check-circle" class="w-6 h-6"></i>
+                            </button>
+                            <span class="text-lg ${task.completed ? 'text-gray-400 line-through' : 'text-gray-800'}">
+                                ${task.text}
+                            </span>
+                        </div>
+                    </div>
+                `).join('');
+                
+                lucide.createIcons();
+            }
+        }
+
+        // Calculate Stats Helper
+        function getReportStats() {
+            const stats = {
+                totalCalls: interactions.length,
+                successCalls: interactions.filter(i => i.success).length,
+                answeredCalls: interactions.filter(i => i.answered).length,
+                objectivesCount: {}
+            };
+
+            callObjectives.forEach(obj => {
+                stats.objectivesCount[obj] = interactions.filter(i => i.objective === obj).length;
+            });
+
+            return stats;
+        }
+
+        // Generate Main Report HTML & Text
+        function generateMainReportData() {
+            const stats = getReportStats();
+            
+            // Text version for clipboard
+            let text = `RELATÓRIO DIÁRIO – CS G30\n`;
+            text += `CS: ${csName}\n`;
+            text += `Data: ${currentDate}\n\n`;
+            text += `Ligações realizadas\n`;
+            text += `Total de ligações realizadas no dia: ${stats.totalCalls}\n`;
+            text += `Sucesso das ligações: ${stats.successCalls}\n\n`;
+            text += `Objetivos das ligações:\n`;
+            
+            callObjectives.forEach(obj => {
+                text += `- ${obj}: ${stats.objectivesCount[obj]} ligações\n`;
+            });
+            
+            text += `\nLojas contatadas\n`;
+            text += `Total de lojas que atenderam: ${stats.answeredCalls}\n\n`;
+            
+            text += `Loja\tObjetivo do contato\tAtendeu\tSucesso\tResultado / Próximo passo\n`;
+            interactions.forEach(i => {
+                text += `${i.lojaId}\t${i.objective}\t${i.answered ? 'SIM' : 'NÃO'}\t${i.success ? 'SIM' : 'NÃO'}\t${i.notes}\n`;
+            });
+
+            // HTML version for display
+            let html = `
+                <div class="font-bold text-lg mb-4">RELATÓRIO DIÁRIO – CS G30</div>
+                <div>CS: ${csName}</div>
+                <div class="mb-6">Data: ${currentDate}</div>
+
+                <div class="font-bold text-base mb-2">Ligações realizadas</div>
+                <div>Total de ligações realizadas no dia: ${stats.totalCalls}</div>
+                <div class="mb-4">Sucesso das ligações: ${stats.successCalls}</div>
+
+                <div class="font-bold mb-2">Objetivos das ligações:</div>
+                <ul class="list-disc pl-5 mb-6">
+                    ${callObjectives.map(obj => `<li>${obj}: ${stats.objectivesCount[obj]} ligações</li>`).join('')}
+                </ul>
+
+                <div class="font-bold text-base mb-2">Lojas contatadas</div>
+                <div class="mb-4">Total de lojas que atenderam: ${stats.answeredCalls}</div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left mt-2 border-t border-gray-200">
+                        <thead>
+                            <tr class="border-b border-gray-200">
+                                <th class="py-2 pr-4 font-semibold">Loja</th>
+                                <th class="py-2 pr-4 font-semibold">Objetivo do contato</th>
+                                <th class="py-2 pr-4 font-semibold">Atendeu</th>
+                                <th class="py-2 pr-4 font-semibold">Sucesso</th>
+                                <th class="py-2 font-semibold">Resultado / Próximo passo</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${interactions.length > 0 ? interactions.map(i => `
+                                <tr class="border-b border-gray-100 last:border-0">
+                                    <td class="py-2 pr-4">${i.lojaId}</td>
+                                    <td class="py-2 pr-4">${i.objective}</td>
+                                    <td class="py-2 pr-4">${i.answered ? 'SIM' : 'NÃO'}</td>
+                                    <td class="py-2 pr-4">${i.success ? 'SIM' : 'NÃO'}</td>
+                                    <td class="py-2">${i.notes}</td>
+                                </tr>
+                            `).join('') : `
+                                <tr>
+                                    <td colSpan="5" class="py-4 text-gray-400 italic">Nenhum registro para exibir.</td>
+                                </tr>
+                            `}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+
+            return { text, html };
+        }
+
+        // Render Main Report
+        function renderDailyReport() {
+            const data = generateMainReportData();
+            DOM.reportContentArea.innerHTML = data.html;
+        }
+
+        // Generate G30 Report HTML & Text
+        function generateG30ReportData() {
+            const g30Interactions = interactions.filter(i => i.objective === 'G30 Pay');
+            const answeredCount = g30Interactions.filter(i => i.answered).length;
+            const successCount = g30Interactions.filter(i => i.success).length;
+
+            // Text version for clipboard
+            let text = `RELATÓRIO ESPECÍFICO – G30 PAY\n`;
+            text += `CS: ${csName}\n`;
+            text += `Data: ${currentDate}\n\n`;
+            text += `Total de ligações G30 Pay: ${g30Interactions.length}\n`;
+            text += `Atendimentos: ${answeredCount}\n`;
+            text += `Sucesso das ligações G30 Pay: ${successCount}\n\n`;
+            
+            text += `Loja\tAtendeu\tSucesso\tResultado / Próximo passo\n`;
+            g30Interactions.forEach(i => {
+                text += `${i.lojaId}\t${i.answered ? 'SIM' : 'NÃO'}\t${i.success ? 'SIM' : 'NÃO'}\t${i.notes}\n`;
+            });
+
+            // HTML version for display
+            let html = `
+                <div class="font-bold text-lg mb-4 text-[#a55e9d]">RELATÓRIO ESPECÍFICO – G30 PAY</div>
+                <div>CS: ${csName}</div>
+                <div class="mb-6">Data: ${currentDate}</div>
+
+                <div class="font-bold text-base mb-2">Resumo G30 Pay</div>
+                <div>Total de ligações: ${g30Interactions.length}</div>
+                <div>Atendimentos: ${answeredCount}</div>
+                <div class="mb-6">Sucesso: ${successCount}</div>
+
+                <div class="font-bold text-base mb-2">Detalhamento das Lojas</div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left mt-2 border-t border-gray-200">
+                        <thead>
+                            <tr class="border-b border-gray-200">
+                                <th class="py-2 pr-4 font-semibold">Loja</th>
+                                <th class="py-2 pr-4 font-semibold">Atendeu</th>
+                                <th class="py-2 pr-4 font-semibold">Sucesso</th>
+                                <th class="py-2 font-semibold">Resultado / Próximo passo</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${g30Interactions.length > 0 ? g30Interactions.map(i => `
+                                <tr class="border-b border-gray-100 last:border-0">
+                                    <td class="py-2 pr-4">${i.lojaId}</td>
+                                    <td class="py-2 pr-4">${i.answered ? 'SIM' : 'NÃO'}</td>
+                                    <td class="py-2 pr-4">${i.success ? 'SIM' : 'NÃO'}</td>
+                                    <td class="py-2">${i.notes}</td>
+                                </tr>
+                            `).join('') : `
+                                <tr>
+                                    <td colSpan="4" class="py-4 text-gray-400 italic">Nenhum registro de G30 Pay hoje.</td>
+                                </tr>
+                            `}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+
+            return { text, html };
+        }
+
+        // Render G30 Report
+        function renderG30Report() {
+            const data = generateG30ReportData();
+            DOM.g30ReportContentArea.innerHTML = data.html;
+        }
+
+        // Copy functionality helper
+        function copyToClipboard(text, successMessage) {
+            const textArea = document.createElement("textarea");
+            textArea.value = text;
+            document.body.appendChild(textArea);
+            textArea.select();
+            try {
+                document.execCommand('copy');
+                showToast(successMessage);
+            } catch (err) {
+                console.error('Failed to copy', err);
+                showToast('Falha ao copiar.');
+            }
+            document.body.removeChild(textArea);
+        }
+
+        // Copy Main Report
+        function copyReportToClipboard() {
+            const data = generateMainReportData();
+            copyToClipboard(data.text, 'Relatório copiado para a área de transferência!');
+        }
+
+        // Copy G30 Report
+        function copyG30ReportToClipboard() {
+            const data = generateG30ReportData();
+            copyToClipboard(data.text, 'Relatório G30 copiado!');
+        }
+
+        // Toast Notification System
+        let toastTimeout;
+        function showToast(message) {
+            DOM.toastMessage.textContent = message;
+            
+            // Reset state
+            DOM.toast.classList.remove('translate-y-[-150%]', 'opacity-0');
+            clearTimeout(toastTimeout);
+            
+            // Hide after 3s
+            toastTimeout = setTimeout(() => {
+                DOM.toast.classList.add('translate-y-[-150%]', 'opacity-0');
+            }, 3000);
+        }
+
+        // Boot the app
+        init();
+
+    </script>
+</body>
+</html>
