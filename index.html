@@ -123,15 +123,21 @@
                             </div>
                         </div>
 
-                        <div class="flex gap-6 mb-4">
-                            <label class="flex items-center gap-2 cursor-pointer">
-                                <input type="checkbox" id="inputAnswered" checked class="w-4 h-4 text-[#a55e9d] rounded focus:ring-[#a55e9d]">
-                                <span class="text-sm font-medium text-gray-700">Atendeu</span>
-                            </label>
-                            <label class="flex items-center gap-2 cursor-pointer">
-                                <input type="checkbox" id="inputSuccess" class="w-4 h-4 text-[#a55e9d] rounded focus:ring-[#a55e9d]">
-                                <span class="text-sm font-medium text-gray-700">Sucesso</span>
-                            </label>
+                        <div class="grid grid-cols-2 gap-4 mb-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Atendeu?</label>
+                                <select id="inputAnswered" class="w-full rounded-lg border-gray-300 border p-2 focus:ring-[#a55e9d] focus:border-[#a55e9d] outline-none bg-white">
+                                    <option value="true">Sim</option>
+                                    <option value="false">Não</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Sucesso?</label>
+                                <select id="inputSuccess" class="w-full rounded-lg border-gray-300 border p-2 focus:ring-[#a55e9d] focus:border-[#a55e9d] outline-none bg-white">
+                                    <option value="false">Não</option>
+                                    <option value="true">Sim</option>
+                                </select>
+                            </div>
                         </div>
 
                         <div class="mb-4">
@@ -394,12 +400,15 @@
             const lojaId = DOM.lojaInput.value.trim();
             if (!lojaId) return;
 
+            const answeredValue = DOM.inputAnswered.value === 'true';
+            const successValue = DOM.inputSuccess.value === 'true';
+
             const newInteraction = {
                 id: Date.now().toString(),
                 lojaId: lojaId,
                 objective: DOM.objectiveSelect.value,
-                answered: DOM.inputAnswered.checked,
-                success: DOM.inputSuccess.checked,
+                answered: answeredValue,
+                success: successValue,
                 notes: DOM.inputNotes.value.trim()
             };
 
@@ -408,8 +417,8 @@
             // Reset Form
             DOM.lojaInput.value = '';
             DOM.objectiveSelect.value = 'G30 Pay';
-            DOM.inputAnswered.checked = true;
-            DOM.inputSuccess.checked = false;
+            DOM.inputAnswered.value = 'true';
+            DOM.inputSuccess.value = 'false';
             DOM.inputNotes.value = '';
             
             // Trigger input event to disable button
